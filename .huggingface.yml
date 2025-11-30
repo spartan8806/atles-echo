@@ -1,0 +1,25 @@
+# Hugging Face Space configuration for ATLES-ECHO
+title: ATLES-ECHO - Your Semantic Digital Twin
+emoji: 🧠
+colorFrom: blue
+colorTo: purple
+sdk: docker
+pinned: false
+license: mit
+tags:
+  - semantic-search
+  - embeddings
+  - knowledge-management
+  - personal-ai
+  - digital-twin
+  - productivity
+  - faiss
+  - fastapi
+  - react
+
+# Note: This is designed for local deployment
+# For Hugging Face Spaces, you would need to:
+# 1. Remove privacy-sensitive monitors (screen, keystroke, clipboard)
+# 2. Build a demo version with sample data
+# 3. Add authentication for multi-user scenarios
+
