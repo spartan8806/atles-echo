@@ -161,6 +161,64 @@ class KnowledgeBase:
         
         return [dict(row) for row in rows]
     
+    async def get_total_count(self, source_type: Optional[str] = None) -> int:
+        """Get total count of knowledge items
+        
+        Args:
+            source_type: Filter by source type (optional)
+            
+        Returns:
+            Total count of items
+        """
+        async with aiosqlite.connect(self.db_path) as db:
+            if source_type:
+                async with db.execute(
+                    "SELECT COUNT(*) as count FROM knowledge WHERE source_type = ?",
+                    (source_type,)
+                ) as cursor:
+                    row = await cursor.fetchone()
+            else:
+                async with db.execute("SELECT COUNT(*) as count FROM knowledge") as cursor:
+                    row = await cursor.fetchone()
+        
+        return row[0] if row else 0
+    
+    async def get_all_paginated(
+        self,
+        page: int = 1,
+        limit: int = 20,
+        source_type: Optional[str] = None
+    ) -> List[Dict[str, Any]]:
+        """Get paginated knowledge items
+        
+        Args:
+            page: Page number (1-indexed)
+            limit: Items per page
+            source_type: Filter by source type (optional)
+            
+        Returns:
+            List of knowledge items
+        """
+        offset = (page - 1) * limit
+        
+        async with aiosqlite.connect(self.db_path) as db:
+            db.row_factory = aiosqlite.Row
+            
+            if source_type:
+                async with db.execute(
+                    "SELECT * FROM knowledge WHERE source_type = ? ORDER BY created_at DESC LIMIT ? OFFSET ?",
+                    (source_type, limit, offset)
+                ) as cursor:
+                    rows = await cursor.fetchall()
+            else:
+                async with db.execute(
+                    "SELECT * FROM knowledge ORDER BY created_at DESC LIMIT ? OFFSET ?",
+                    (limit, offset)
+                ) as cursor:
+                    rows = await cursor.fetchall()
+        
+        return [dict(row) for row in rows]
+    
     async def search(
         self,
         source_type: Optional[str] = None,

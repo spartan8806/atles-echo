@@ -40,15 +40,17 @@ env/
 Thumbs.db
 *.log
 
-# ATLES Echo specific
-data/cache/*
+# ATLES Echo specific - EXCLUDE ALL PERSONAL DATA
+data/
+!data/.gitkeep
+!data/cache/
 !data/cache/.gitkeep
-data/logs/*
+!data/logs/
 !data/logs/.gitkeep
-data/embeddings/*
+!data/embeddings/
 !data/embeddings/.gitkeep
-data/metadata/*.db
-data/metadata/*.db-journal
+!data/metadata/
+!data/metadata/.gitkeep
 
 # Node modules
 node_modules/

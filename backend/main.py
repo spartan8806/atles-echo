@@ -622,6 +622,49 @@ async def search(
         raise HTTPException(status_code=500, detail="Search failed")
 
 
+@app.get("/api/knowledge")
+async def get_knowledge(
+    page: int = 1,
+    limit: int = 20,
+    source: Optional[str] = None,
+    api_key: str = Header(alias="X-API-Key")
+):
+    """Get paginated knowledge items"""
+    await validate_api_key(api_key)
+    
+    try:
+        # Get total count
+        total = await knowledge_db.get_total_count(source_type=source)
+        
+        # Get paginated items
+        items = await knowledge_db.get_all_paginated(
+            page=page,
+            limit=limit,
+            source_type=source
+        )
+        
+        # Convert to dict format
+        items_list = []
+        for item in items:
+            items_list.append({
+                'id': item['id'],
+                'content': item['content'],
+                'source': item['source_type'],
+                'created_at': item['created_at'],
+                'metadata': item.get('metadata', {})
+            })
+        
+        return {
+            'items': items_list,
+            'total': total,
+            'page': page,
+            'limit': limit
+        }
+    except Exception as e:
+        logger.error(f"Failed to get knowledge: {e}")
+        raise HTTPException(status_code=500, detail="Failed to get knowledge items")
+
+
 @app.post("/api/similarity", response_model=SimilarityResponse)
 async def calculate_similarity(request: SimilarityRequest, api_key: str = Header(alias="X-API-Key")):
     """Calculate similarity between two texts"""
